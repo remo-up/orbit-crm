@@ -1,0 +1,11 @@
+{
+  "name":"orbit-crm-demo","private":true,"type":"module",
+  "engines":{"node":">=24"},
+  "scripts":{
+    "build":"tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx App.tsx && esbuild App.tsx --bundle --outfile=app.js",
+    "start":"npm run build && node server.mjs",
+    "test":"node --test"
+  },
+  "dependencies":{"react":"19.2.0","react-dom":"19.2.0"},
+  "devDependencies":{"@types/react":"^19","@types/react-dom":"^19","typescript":"5.9.3","esbuild":"0.25.12"}
+}
