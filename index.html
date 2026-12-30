@@ -17,5 +17,36 @@ h2{font-size:17px;margin:0 0 6px}article{background:white;padding:18px;margin-to
 select{width:100%;font-size:14px}article p{font-size:21px;margin:8px 0 18px}
 @media(max-width:640px){input,button{width:100%}}
 </style>
-<div id="root"></div><script src="/app.js"></script>
+<div id="root"></div><script>
+if(location.hostname==='127.0.0.1'){
+ const script=document.createElement('script');script.src='/app.js';document.body.append(script)
+}else{
+const root=document.getElementById('root')
+root.innerHTML='<main><header><b>◉ Orbit</b><small>SALES WORKSPACE / DEMO</small></header><h1>Deal pipeline</h1><aside></aside><p>Sample data · Changes stay in this tab. <button id="reset">Reset demo</button></p><form><input required maxlength="60" name="account" placeholder="Account name"><input required name="amount" type="number" min="1" max="99999999" placeholder="Value in ZAR"><button>+ Add deal</button></form><input type="search" placeholder="Search accounts"><br><br><section></section></main>'
+const seed=[['Cobalt Coffee',17500,0],['Fjord Studio',6600,0],['Juniper Lab',14500,1],['Oak Audio',29000,1],['Harbour Bikes',8200,2],['Nova Print',32000,3]]
+let deals=JSON.parse(sessionStorage.getItem('orbit-demo')||'null')||structuredClone(seed)
+const stages=['New','Qualified','Proposal','Won'], find=q=>root.querySelector(q), search=find('[type=search]'), money=n=>'R'+n.toLocaleString('en-US')
+function render(){
+ const visible=deals.filter(d=>d[0].toLowerCase().includes(search.value.toLowerCase()))
+ const total=rows=>money(rows.reduce((n,d)=>n+d[1],0))
+ find('aside').textContent='Open '+total(visible.filter(d=>d[2]!==3))+' · Won '+total(visible.filter(d=>d[2]===3))
+ const board=find('section');board.replaceChildren()
+ stages.forEach((label,i)=>{
+  const rows=visible.filter(d=>d[2]===i), col=document.createElement('div');board.append(col)
+  col.innerHTML='<h2>'+label+' · '+rows.length+'</h2><small>'+total(rows)+'</small>'
+  for(const d of rows){
+   const card=document.createElement('article');col.append(card)
+   card.innerHTML='<strong></strong><p>'+money(d[1])+'</p><select></select>'
+   card.firstChild.textContent=d[0]
+   const select=card.lastChild;select.setAttribute('aria-label','Stage for '+d[0]);stages.forEach((s,k)=>select.add(new Option(s,k,false,i===k)))
+   select.onchange=()=>{d[2]=Number(select.value);render()}
+  }
+ })
+ sessionStorage.setItem('orbit-demo',JSON.stringify(deals))
+}
+find('form').onsubmit=e=>{e.preventDefault();const f=e.target;if(!f.account.value.trim())return;deals.unshift([f.account.value.trim(),Number(f.amount.value),0]);f.reset();search.value='';render()}
+search.oninput=render;find('#reset').onclick=()=>{deals=structuredClone(seed);search.value='';find('form').reset();render()};render()
+}
+</script>
 </html>
+
